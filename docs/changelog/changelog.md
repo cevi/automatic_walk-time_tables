@@ -32,6 +32,11 @@ A complete, technical changelog is available at [GitHub](https://github.com/cevi
 - Map export works when the QR code service is down; the PDF is created without the QR code (7.1.0)
 - Choose how the route is drawn on the exported map: orange (classic), magenta or highlighter (7.1.0)
 - Place search: coordinates (LV95, LV03, WGS 84), type and icon per result, peaks and places ranked above addresses, Ctrl+K / ⌘K to search (7.1.0)
+- Redesigned Marschzeittabellen side panel: way points as a timeline, map settings in an export dialog, help and statistics open as dialogs over the map (7.1.0)
+- The Excel walk-time table continues on a second page, with up to 42 way points (7.1.0)
+- Aerial images load down to 10 cm per pixel when zooming in (7.1.0)
+- Map overlays for closed hiking trails (Sperrungen) and livestock guardian dogs (Herdenschutzhunde) show current data (7.1.0)
+- Updated routing index (swissTLM3D 2026-02) (7.1.0)
 - Angular 22 and TypeScript 6 (7.1.0)
 - Bug fixes
 - Dependency updates
