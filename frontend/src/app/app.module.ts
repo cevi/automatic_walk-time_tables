@@ -18,6 +18,7 @@ import { DownloadModule } from './modules/download-module/download.module';
 import { NgxEchartsModule } from 'ngx-echarts';
 import { ElevationProfileComponent } from './components/elevation-profile/elevation-profile.component';
 import { WalkTimeTableComponent } from './components/walk-time-table/walk-time-table.component';
+import { RouteStylePickerComponent } from './components/route-style-picker/route-style-picker.component';
 import { AngularSplitModule } from 'angular-split';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -32,6 +33,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { RetrieveDataComponent } from './pages/retrieve-data/retrieve-data.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MapExportDialogComponent } from './pages/export-settings/map-export-dialog/map-export-dialog.component';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { HttpClientModule } from '@angular/common/http';
@@ -53,6 +57,8 @@ import { StatisticsPageComponent } from './pages/statistics-page/statistics-page
     UploadAreaComponent,
     ElevationProfileComponent,
     WalkTimeTableComponent,
+    RouteStylePickerComponent,
+    MapExportDialogComponent,
   ],
   imports: [
     BrowserModule,
@@ -78,6 +84,8 @@ import { StatisticsPageComponent } from './pages/statistics-page/statistics-page
     MatProgressSpinnerModule,
     MatTooltipModule,
     MatMenuModule,
+    MatDialogModule,
+    MatButtonToggleModule,
     MatDividerModule,
     FormsModule,
     MatAutocompleteModule,
