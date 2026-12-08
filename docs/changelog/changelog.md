@@ -38,6 +38,7 @@ A complete, technical changelog is available at [GitHub](https://github.com/cevi
 - Map overlays for closed hiking trails (Sperrungen) and livestock guardian dogs (Herdenschutzhunde) show current data (7.1.0)
 - Updated routing index (swissTLM3D 2026-02) (7.1.0)
 - Angular 22 and TypeScript 6 (7.1.0)
+- Dependency updates: Angular 22.3, pypdf 7, gunicorn 27 (7.1.1)
 - Bug fixes
 - Dependency updates
 
