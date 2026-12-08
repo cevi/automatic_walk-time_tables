@@ -1,5 +1,5 @@
 # Build stage
-FROM python:3.11.17-slim-bookworm as build
+FROM python:3.13.18-slim-bookworm as build
 
 # Environment variable to prevent pip from showing root warnings
 ENV PIP_ROOT_USER_ACTION=ignore
@@ -19,7 +19,7 @@ COPY ./requirements.txt /app
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Runtime stage
-FROM python:3.11.17-slim-bookworm as run
+FROM python:3.13.18-slim-bookworm as run
 
 # Set environment variable to avoid pip warnings
 ENV PIP_ROOT_USER_ACTION=ignore
@@ -33,10 +33,10 @@ RUN apt update \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy the previously installed dependencies from the build stage
-COPY --from=build /usr/local/lib/python3.11/site-packages/ /usr/local/lib/python3.11/site-packages/
+COPY --from=build /usr/local/lib/python3.13/site-packages/ /usr/local/lib/python3.13/site-packages/
 # COPY --from=build /usr/local/bin/ /usr/local/bin/
 
-COPY --from=build /usr/local/lib/python3.11/site-packages/ /usr/local/lib/python3.11/site-packages/
+COPY --from=build /usr/local/lib/python3.13/site-packages/ /usr/local/lib/python3.13/site-packages/
 COPY --from=build /usr/local/bin/gunicorn /usr/local/bin/gunicorn
 
 # Copy the rest of the application code
