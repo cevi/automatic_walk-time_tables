@@ -1,13 +1,16 @@
 {
   "name": "docs",
   "scripts": {
-    "docs:dev": "vitepress dev --port 4000 --host 0.0.0.0",
+    "docs:dev": "vitepress dev --port 4000",
     "docs:build": "vitepress build",
     "docs:serve": "vitepress build && vitepress serve --port 4000"
   },
   "author": "Cyrill Püntener",
   "dependencies": {
     "vitepress": "^1.6.4",
-    "vue": "^3.5.45"
+    "vue": "^3.5.47"
+  },
+  "overrides": {
+    "vite": "^6.4.6"
   }
 }

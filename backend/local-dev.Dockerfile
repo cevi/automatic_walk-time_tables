@@ -1,4 +1,4 @@
-FROM python:3.11.0-slim
+FROM python:3.13.18-slim-bookworm
 
 ENV PIP_ROOT_USER_ACTION=ignore
 

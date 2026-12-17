@@ -53,6 +53,17 @@ class FindNameTest(unittest.TestCase):
             "Weggabelung Letziweg",
         )
 
+    def test_fork_named_after_a_single_street_uses_a_nearer_hamlet(self):
+        # Stadel ZH: the fork lies at the hamlet Lettenhof (60 m), the field name Oberer Lätten is 84 m away
+        self.assertEqual(
+            name_at(
+                obj("Weggabelung Bachserstrasse", "Weggabelung"),
+                obj("Oberer Lätten", "Flurname swisstopo", 1, 84),
+                obj("Lettenhof", "Ort", 0, -60),
+            ),
+            "Weggabelung bei Lettenhof",
+        )
+
     def test_crossing_of_several_streets_is_kept(self):
         self.assertEqual(
             name_at(
@@ -225,6 +236,59 @@ class FindNameTest(unittest.TestCase):
             "Weggabelung bei X",
         )
 
+    def test_no_name_without_an_object_close_enough(self):
+        result = find_name([obj("Ob der Hueb", "Flurname swisstopo", 180)], E, N)
+        self.assertEqual(result["swiss_name"], "")
+        self.assertEqual(result["alternatives"], [])
+
+    def test_spot_height_at_a_bus_stop_names_the_point(self):
+        # bus stop names are not printed on the map, the spot height is
+        self.assertEqual(
+            name_at(
+                obj("Banco, Paese", "Haltestelle Bus", 2),
+                obj("Punkt 584", "Kotierter Punkt", 9),
+                obj("Banco", "Siedlung", 80),
+                obj("I Vignòo", "Flurname swisstopo", 40),
+            ),
+            "Punkt 584 (Banco)",
+        )
+        self.assertEqual(
+            name_at(obj("Banco, Paese", "Haltestelle Bus", 2)), "Banco, Paese"
+        )
+
+    def test_spot_height_prefers_a_place_name(self):
+        self.assertEqual(
+            name_at(
+                obj("Punkt 415", "Kotierter Punkt"),
+                obj("Castelrotto", "Siedlung", 160),
+                obj("Luzzo", "Flurname swisstopo", 90),
+            ),
+            "Punkt 415 (Castelrotto)",
+        )
+
+    def test_small_lake_without_height(self):
+        self.assertEqual(
+            name_at(
+                obj("Stadlersee", "See", 0, 20),
+                obj("Weggabelung Hochfelderstrasse", "Weggabelung"),
+                obj("Obem See", "Flurname swisstopo", 150, 70),
+            ),
+            "Stadlersee",
+        )
+
+    def test_alternatives_are_the_next_best_other_names(self):
+        result = find_name(
+            [
+                obj("Weggabelung bei Unter Stock", "Weggabelung", 1),
+                obj("Stock", "Haupthuegel", 50, 15),
+                obj("Weggabelung bei Unter Stock", "Weggabelung", 48),
+            ],
+            E,
+            N,
+        )
+        self.assertEqual(result["swiss_name"], "Weggabelung bei Unter Stock")
+        self.assertEqual([a["swiss_name"] for a in result["alternatives"]], ["Stock"])
+
     def test_offset_is_the_distance_to_the_named_object(self):
         result = find_name([obj("Gemmipass", "Pass", 30, 40)], E, N)
         self.assertEqual(result["offset"], 50)
@@ -265,6 +329,25 @@ class FeaturesAlongRouteTest(unittest.TestCase):
         )
         self.assertTrue(all(f["offset"] == 3.0 for f in features))
         self.assertLess(len(calls), 10)
+
+    def test_objects_with_names_in_several_languages_have_their_official_name(self):
+        # the landmarks of the waypoint selection are named after themselves: no translations, no joined names
+        objects = [
+            obj(
+                "Passo del San Gottardo | Gotthardpass | Pass dal Son Gottard",
+                "Pass",
+                100,
+            ),
+            obj("Gotthardpass", "Pass", 100),
+            obj("Pass dal Son Gottard", "Pass", 100),
+            obj("Passo del San Gottardo", "Pass", 100),
+        ]
+
+        def query_bbox(e0, n0, e1, n1):
+            return [o for o in objects if e0 <= o.x <= e1 and n0 <= o.y <= n1]
+
+        features = features_along_route([[E, N], [E + 300, N]], query_bbox)
+        self.assertEqual({f["name"] for f in features}, {"Passo del San Gottardo"})
 
 
 if __name__ == "__main__":
