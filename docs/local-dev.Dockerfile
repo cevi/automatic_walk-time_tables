@@ -6,4 +6,4 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 
-CMD npm run docs:dev /app/src
+CMD npm run docs:dev -- --host 0.0.0.0 /app/src
