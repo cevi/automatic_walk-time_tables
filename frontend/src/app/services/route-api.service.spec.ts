@@ -1,3 +1,4 @@
+import type { MockInstance } from 'vitest';
 import { RouteApiService } from './route-api.service';
 
 function jsonResponse(
@@ -13,17 +14,21 @@ function jsonResponse(
 
 describe('RouteApiService', () => {
   let api: RouteApiService;
-  let fetchSpy: jasmine.Spy;
+  let fetchSpy: MockInstance<typeof fetch>;
 
   beforeEach(() => {
     api = new RouteApiService();
-    fetchSpy = spyOn(window, 'fetch');
+    fetchSpy = vi.spyOn(globalThis, 'fetch');
     // don't actually wait between retries
-    spyOn(api as any, 'sleep').and.returnValue(Promise.resolve());
+    vi.spyOn(api as any, 'sleep').mockResolvedValue(undefined);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('returns the body of a successful response', async () => {
-    fetchSpy.and.resolveTo(jsonResponse(200, { status: 'success' }));
+    fetchSpy.mockResolvedValue(jsonResponse(200, { status: 'success' }));
 
     const result = await api.parseRouteFile('1,2;3,4', 'array');
 
@@ -32,16 +37,11 @@ describe('RouteApiService', () => {
   });
 
   it('retries once when the elevation service is unavailable', async () => {
-    fetchSpy.and.returnValues(
-      Promise.resolve(
-        jsonResponse(
-          503,
-          { message: 'nicht verfügbar' },
-          { 'Retry-After': '5' },
-        ),
-      ),
-      Promise.resolve(jsonResponse(200, { status: 'success' })),
-    );
+    fetchSpy
+      .mockResolvedValueOnce(
+        jsonResponse(503, { message: 'nicht verfügbar' }, { 'Retry-After': '5' }),
+      )
+      .mockResolvedValueOnce(jsonResponse(200, { status: 'success' }));
 
     const result = await api.parseRouteFile('1,2;3,4', 'array');
 
@@ -51,31 +51,31 @@ describe('RouteApiService', () => {
   });
 
   it('throws the backend message once retries are exhausted', async () => {
-    fetchSpy.and.callFake(() =>
+    fetchSpy.mockImplementation(() =>
       Promise.resolve(jsonResponse(503, { message: 'Höhendaten fehlen' })),
     );
 
-    await expectAsync(
-      api.parseRouteFile('1,2;3,4', 'array'),
-    ).toBeRejectedWithError('Höhendaten fehlen');
+    await expect(api.parseRouteFile('1,2;3,4', 'array')).rejects.toThrow(
+      'Höhendaten fehlen',
+    );
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 
   it('does not retry server errors that are not temporary', async () => {
-    fetchSpy.and.resolveTo(jsonResponse(500, { message: 'kaputt' }));
+    fetchSpy.mockResolvedValue(jsonResponse(500, { message: 'kaputt' }));
 
-    await expectAsync(
-      api.parseRouteFile('1,2;3,4', 'array'),
-    ).toBeRejectedWithError('kaputt');
+    await expect(api.parseRouteFile('1,2;3,4', 'array')).rejects.toThrow(
+      'kaputt',
+    );
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
   it('retries network errors and then reports them readably', async () => {
-    fetchSpy.and.rejectWith(new TypeError('Failed to fetch'));
+    fetchSpy.mockRejectedValue(new TypeError('Failed to fetch'));
 
-    await expectAsync(
-      api.parseRouteFile('1,2;3,4', 'array'),
-    ).toBeRejectedWithError(/nicht erreichbar/);
+    await expect(api.parseRouteFile('1,2;3,4', 'array')).rejects.toThrow(
+      /nicht erreichbar/,
+    );
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 });

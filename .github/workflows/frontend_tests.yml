@@ -1,0 +1,37 @@
+name: Frontend Unit Tests
+
+on:
+  pull_request:
+    branches:
+      - 'master'
+      - 'dev'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '26.15.1'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      # src/environments/environment.ts is generated and not checked in.
+      # The tests mock fetch, so the backend URL is never contacted.
+      - name: Generate environment.ts
+        working-directory: frontend
+        env:
+          BACKEND_DOMAIN: http://localhost:5000
+        run: |
+          npx tsc --ignoreConfig --module commonjs --types node set-env.ts
+          node set-env.js
+
+      - name: Run unit tests
+        working-directory: frontend
+        run: npx ng test --watch=false
