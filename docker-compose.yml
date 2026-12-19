@@ -5,7 +5,7 @@ services:
       context: docs/.
       dockerfile: local-dev.Dockerfile
     ports:
-      - "4000:4000"
+      - "127.0.0.1:4000:4000"
     volumes:
       - ./docs:/app/src
       - vitepress_dist:/app/src/.vitepress/dist
@@ -23,7 +23,7 @@ services:
   awt-mapfish-print-server:
     build: mapfish_print_server/.
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       - awt-tile-cache
     env_file:
@@ -39,7 +39,7 @@ services:
       context: swiss_TLM_api/.
       dockerfile: local-dev.Dockerfile
     ports:
-      - "1848:1848"
+      - "127.0.0.1:1848:1848"
     volumes:
       - ./swiss_TLM_api:/app
     env_file:
@@ -55,7 +55,7 @@ services:
       context: backend/.
       dockerfile: local-dev.Dockerfile
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"
 
     volumes:
       - ./backend:/app
@@ -81,7 +81,7 @@ services:
     volumes:
       - ./frontend/src:/app/src
     ports:
-      - "80:80"
+      - "127.0.0.1:80:80"
     depends_on:
       - awt-backend
       - awt-valhalla
@@ -98,7 +98,7 @@ services:
       context: ./route_engine
       dockerfile: dev.Dockerfile
     ports:
-      - "8002:8002"
+      - "127.0.0.1:8002:8002"
     volumes:
       - ./route_engine/sources/:/custom_files
     environment:
@@ -120,7 +120,7 @@ services:
     volumes:
       - ./store_api:/app
     ports:
-      - "6000:6000"
+      - "127.0.0.1:6000:6000"
     env_file:
       - .env.local-dev
   
