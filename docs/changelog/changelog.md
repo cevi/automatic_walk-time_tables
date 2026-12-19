@@ -41,6 +41,7 @@ A complete, technical changelog is available at [GitHub](https://github.com/cevi
 - Dependency updates: Angular 22.3, pypdf 7, gunicorn 27 (7.1.1)
 - Python 3.13 for all backend services and Node.js 26 for the frontend and docs builds (7.1.2)
 - Security updates: Node.js 26.15.1 for the frontend and docs builds (CVE-2026-143945) and Vite 6.4.6 for the docs (CVE-2026-140097) (7.1.3)
+- Security updates of indirect npm dependencies; frontend unit tests run with Vitest and in CI (7.1.4)
 - Bug fixes
 - Dependency updates
 
