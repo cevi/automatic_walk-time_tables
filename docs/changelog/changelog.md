@@ -39,6 +39,7 @@ A complete, technical changelog is available at [GitHub](https://github.com/cevi
 - Updated routing index (swissTLM3D 2026-02) (7.1.0)
 - Angular 22 and TypeScript 6 (7.1.0)
 - Dependency updates: Angular 22.3, pypdf 7, gunicorn 27 (7.1.1)
+- Python 3.13 for all backend services and Node.js 26 for the frontend and docs builds (7.1.2)
 - Bug fixes
 - Dependency updates
 
